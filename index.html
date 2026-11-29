@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOOP-NGAEK</title>
+<style>
+:root{
+  --bg:#f4f6fb;
+  --card:#ffffff;
+  --primary:#2563eb;
+  --primary-dark:#1d4ed8;
+  --success:#16a34a;
+  --danger:#dc2626;
+  --text:#111827;
+  --muted:#6b7280;
+  --border:#e5e7eb;
+  --radius:14px;
+  --shadow:0 10px 30px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 10% 0%,rgba(37,99,235,.12),transparent 35%),
+    radial-gradient(circle at 90% 10%,rgba(16,163,74,.10),transparent 35%),
+    var(--bg);
+}
+.container{
+  max-width:900px;
+  margin:0 auto;
+  padding:28px 18px 60px;
+}
+header{
+  text-align:center;
+  margin-bottom:26px;
+}
+.badge{
+  display:inline-block;
+  padding:6px 14px;
+  border-radius:999px;
+  background:rgba(37,99,235,.10);
+  color:var(--primary-dark);
+  font-size:13px;
+  font-weight:600;
+  margin-bottom:12px;
+}
+h1{
+  margin:0 0 8px;
+  font-size:clamp(26px,5vw,38px);
+  line-height:1.15;
+}
+.subtitle{
+  margin:0;
+  color:var(--muted);
+  font-size:15px;
+}
+.panel{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  padding:20px;
+  margin-bottom:18px;
+}
+.toolbar{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:16px;
+}
+.search{
+  flex:1;
+  min-width:240px;
+  position:relative;
+}
+.search input{
+  width:100%;
+  padding:12px 14px 12px 42px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  font-size:15px;
+  outline:none;
+  transition:.2s;
+}
+.search input:focus{
+  border-color:var(--primary);
+  box-shadow:0 0 0 4px rgba(37,99,235,.12);
+}
+.search::before{
+  content:"🔍";
+  position:absolute;
+  left:14px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:15px;
+}
+.room-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.room{
+  display:grid;
+  grid-template-columns:82px 1fr 1fr 1fr;
+  gap:10px;
+  align-items:center;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:#fafbff;
+  transition:.2s;
+}
+.room:hover{
+  border-color:#c7d2fe;
+  background:#fff;
+  transform:translateY(-1px);
+}
+.room-number{
+  font-weight:800;
+  font-size:19px;
+  color:var(--primary-dark);
+}
+.field label{
+  display:block;
+  font-size:11px;
+  font-weight:700;
+  color:var(--muted);
+  margin-bottom:4px;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+.field input{
+  width:100%;
+  padding:10px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  font-size:15px;
+  font-weight:600;
+  text-align:center;
+  outline:none;
+  transition:.2s;
+}
+.field input:focus{
+  border-color:var(--primary);
+  box-shadow:0 0 0 4px rgba(37,99,235,.10);
+}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+.actions{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:18px;
+}
+button{
+  border:0;
+  border-radius:12px;
+  padding:13px 20px;
+  font-size:15px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.2s;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  color:#fff;
+  box-shadow:0 8px 20px rgba(37,99,235,.25);
+}
+.btn-primary:hover{transform:translateY(-2px)}
+.btn-secondary{
+  background:#fff;
+  color:var(--danger);
+  border:1px solid #fecaca;
+}
+.btn-secondary:hover{background:#fef2f2}
+.btn-copy{
+  background:var(--success);
+  color:#fff;
+  box-shadow:0 8px 20px rgba(22,163,74,.22);
+}
+.btn-copy:hover{transform:translateY(-2px)}
+#result{
+  display:none;
+}
+.result-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.result-title{
+  font-size:20px;
+  font-weight:800;
+}
+.result-text{
+  white-space:pre-wrap;
+  background:#0f172a;
+  color:#e2e8f0;
+  padding:18px;
+  border-radius:12px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:14px;
+  line-height:1.7;
+  overflow-x:auto;
+}
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:24px;
+  transform:translate(-50%,20px);
+  background:#111827;
+  color:#fff;
+  padding:12px 18px;
+  border-radius:12px;
+  font-size:14px;
+  opacity:0;
+  pointer-events:none;
+  transition:.25s;
+  z-index:10;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:620px){
+  .room{grid-template-columns:1fr 1fr;grid-template-areas:"number number" "adult minor" "absent absent"}
+  .room-number{grid-area:number}
+  .field:nth-of-type(1){grid-area:adult}
+  .field:nth-of-type(2){grid-area:minor}
+  .absent-field{grid-area:absent}
+}
+
+.admin-toggle{
+  margin-top:26px;
+  text-align:center;
+}
+.admin-link{
+  background:none;
+  border:0;
+  color:var(--muted);
+  font-size:13px;
+  font-weight:600;
+  text-decoration:underline;
+}
+.admin-link:hover{color:var(--primary)}
+#admin{
+  display:none;
+}
+.admin-title{
+  font-size:20px;
+  font-weight:800;
+  margin:0 0 6px;
+}
+.admin-note{
+  color:var(--muted);
+  font-size:13px;
+  margin:0 0 14px;
+}
+.admin-login{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.admin-login input{
+  flex:1;
+  min-width:220px;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  font-size:15px;
+  outline:none;
+}
+.admin-login input:focus{
+  border-color:var(--primary);
+  box-shadow:0 0 0 4px rgba(37,99,235,.10);
+}
+.admin-editor{
+  display:none;
+}
+.admin-editor textarea{
+  width:100%;
+  min-height:180px;
+  padding:14px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:14px;
+  line-height:1.6;
+  resize:vertical;
+  outline:none;
+}
+.admin-editor textarea:focus{
+  border-color:var(--primary);
+  box-shadow:0 0 0 4px rgba(37,99,235,.10);
+}
+.admin-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <span class="badge">МООП УО"Новопольский ГАЭК"</span>
+    <h1>Проверка проживающих в общежитии</h1>
+  </header>
+
+  <section class="panel">
+    <div class="toolbar">
+      <div class="actions" style="margin:0">
+        <button class="btn-secondary" id="reset">Сбросить данные</button>
+      </div>
+    </div>
+
+    <div class="room-list" id="roomList"></div>
+
+    <div class="actions">
+      <button class="btn-primary" id="finish">Завершить проверку</button>
+    </div>
+  </section>
+
+  <section class="panel" id="result">
+    <div class="result-header">
+      <div class="result-title">Итог проверки</div>
+      <button class="btn-copy" id="copy">Скопировать</button>
+    </div>
+    <div class="result-text" id="resultText"></div>
+  </section>
+</div>
+
+  <section class="panel" id="admin">
+    <div id="adminLogin">
+      <h2 class="admin-title">Панель администратора</h2>
+      <p class="admin-note">Введите пароль, чтобы изменить список комнат.</p>
+      <div class="admin-login">
+        <input id="adminPassword" type="password" placeholder="Пароль администратора">
+        <button class="btn-primary" id="adminEnter">Войти</button>
+      </div>
+    </div>
+
+    <div id="adminEditor" class="admin-editor">
+      <h2 class="admin-title">Список комнат</h2>
+      <p class="admin-note">Введите номера комнат через запятую. Пример: 206, 208, 211</p>
+      <textarea id="roomsInput"></textarea>
+      <div class="admin-actions">
+        <button class="btn-primary" id="saveRooms">Сохранить список</button>
+        <button class="btn-secondary" id="logoutAdmin">Выйти</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="admin-toggle">
+    <button class="admin-link" id="openAdmin">Панель администратора</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ADMIN_PASSWORD = "sobachka";
+const STORAGE_KEY = "dormitoryRooms";
+let rooms = JSON.parse(localStorage.getItem(STORAGE_KEY)) || ["206","208","211","212","213","214","216","301","302","303","304","306","307","309","310","311","312","313","314","315","316","318","322","324"];
+const list = document.getElementById("roomList");
+const result = document.getElementById("result");
+const resultText = document.getElementById("resultText");
+const toast = document.getElementById("toast");
+const search = document.getElementById("search");
+
+function renderRooms(){
+  list.innerHTML = "";
+  rooms.forEach(room => {
+    const row = document.createElement("div");
+    row.className = "room";
+    row.dataset.room = room;
+    row.innerHTML = `
+      <div class="room-number">${room}</div>
+      <div class="field">
+        <label>Совершеннолетние</label>
+        <input type="number" min="0" data-type="adult" placeholder="0">
+      </div>
+      <div class="field">
+        <label>Несовершеннолетние</label>
+        <input type="number" min="0" data-type="minor" placeholder="0">
+      </div>
+      <div class="field absent-field">
+        <label>Отсутствующие</label>
+        <input type="text" data-type="absent" placeholder="Фамилии через запятую">
+      </div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+renderRooms();
+
+document.getElementById("finish").addEventListener("click", () => {
+  let adultTotal = 0;
+  let minorTotal = 0;
+  const lines = [];
+
+  document.querySelectorAll(".room").forEach(row => {
+    const room = row.dataset.room;
+    const adult = Number(row.querySelector('[data-type="adult"]').value || 0);
+    const minor = Number(row.querySelector('[data-type="minor"]').value || 0);
+
+    adultTotal += adult;
+    minorTotal += minor;
+
+    let line = room;
+    if (adult > 0) line += ` ${adult}+`;
+    if (minor > 0) line += ` ${minor}-`;
+    lines.push(line);
+  });
+
+  lines.push(`Всего совершеннолетних: ${adultTotal}`);
+  lines.push(`Всего несовершеннолетних: ${minorTotal}`);
+
+  resultText.textContent = lines.join("\n");
+  result.style.display = "block";
+  result.scrollIntoView({behavior:"smooth", block:"start"});
+});
+
+document.getElementById("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(resultText.textContent);
+    showToast("Список скопирован в буфер обмена");
+  } catch {
+    const range = document.createRange();
+    range.selectNode(resultText);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    document.execCommand("copy");
+    window.getSelection().removeAllRanges();
+    showToast("Список скопирован");
+  }
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  document.querySelectorAll("input").forEach(input => input.value = "");
+  result.style.display = "none";
+  resultText.textContent = "";
+  showToast("Данные сброшены");
+});
+
+function showToast(text){
+  toast.textContent = text;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"), 2200);
+}
+const openAdmin = document.getElementById("openAdmin");
+const admin = document.getElementById("admin");
+const adminLogin = document.getElementById("adminLogin");
+const adminEditor = document.getElementById("adminEditor");
+const adminPassword = document.getElementById("adminPassword");
+const roomsInput = document.getElementById("roomsInput");
+
+openAdmin.addEventListener("click", () => {
+  admin.style.display = admin.style.display === "block" ? "none" : "block";
+  if (admin.style.display === "block") {
+    admin.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+});
+
+document.getElementById("adminEnter").addEventListener("click", () => {
+  if (adminPassword.value === ADMIN_PASSWORD) {
+    adminLogin.style.display = "none";
+    adminEditor.style.display = "block";
+    roomsInput.value = rooms.join(", ");
+    adminPassword.value = "";
+    showToast("Вход выполнен");
+  } else {
+    showToast("Неверный пароль");
+  }
+});
+
+document.getElementById("saveRooms").addEventListener("click", () => {
+  const parsed = roomsInput.value
+    .split(/[,,\n]/)
+    .map(item => item.trim())
+    .filter(item => item !== "");
+
+  if (parsed.length === 0) {
+    showToast("Добавьте хотя бы одну комнату");
+    return;
+  }
+
+  rooms = [...new Set(parsed)];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(rooms));
+  renderRooms();
+  result.style.display = "none";
+  resultText.textContent = "";
+  showToast("Список комнат сохранён");
+});
+
+document.getElementById("logoutAdmin").addEventListener("click", () => {
+  adminEditor.style.display = "none";
+  adminLogin.style.display = "block";
+  admin.style.display = "none";
+  showToast("Вы вышли из панели администратора");
+});
+</script>
+</body>
+</html>

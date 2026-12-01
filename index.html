@@ -74,32 +74,6 @@ h1{
   justify-content:space-between;
   margin-bottom:16px;
 }
-.search{
-  flex:1;
-  min-width:240px;
-  position:relative;
-}
-.search input{
-  width:100%;
-  padding:12px 14px 12px 42px;
-  border:1px solid var(--border);
-  border-radius:12px;
-  font-size:15px;
-  outline:none;
-  transition:.2s;
-}
-.search input:focus{
-  border-color:var(--primary);
-  box-shadow:0 0 0 4px rgba(37,99,235,.12);
-}
-.search::before{
-  content:"🔍";
-  position:absolute;
-  left:14px;
-  top:50%;
-  transform:translateY(-50%);
-  font-size:15px;
-}
 .room-list{
   display:flex;
   flex-direction:column;
@@ -107,7 +81,7 @@ h1{
 }
 .room{
   display:grid;
-  grid-template-columns:82px 1fr 1fr 1fr;
+  grid-template-columns:82px 1fr 1fr 1.4fr;
   gap:10px;
   align-items:center;
   padding:12px;
@@ -374,12 +348,26 @@ button{
 const ADMIN_PASSWORD = "sobachka";
 const STORAGE_KEY = "dormitoryRooms";
 
-let rooms = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [
-  "206","208","211","212","213","214","216",
-  "301","302","303","304", "305", 306","307", "308", "309",
-  "310","311","312","313","314","315","316",
-  "318","322","324"
-];
+let rooms = [];
+
+try {
+  const savedRooms = JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+  if (Array.isArray(savedRooms) && savedRooms.length > 0) {
+    rooms = savedRooms;
+  }
+} catch (error) {
+  rooms = [];
+}
+
+if (rooms.length === 0) {
+  rooms = [
+    "206","208","211","212","213","214","216",
+    "301","302","303","304","305","306","307","308","309",
+    "310","311","312","313","314","315","316",
+    "318","322","324"
+  ];
+}
 
 const list = document.getElementById("roomList");
 const result = document.getElementById("result");

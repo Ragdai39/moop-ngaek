@@ -229,10 +229,16 @@ button{
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:620px){
-  .room{grid-template-columns:1fr 1fr;grid-template-areas:"number number" "adult minor" "absent absent"}
+  .room{
+    grid-template-columns:1fr 1fr;
+    grid-template-areas:
+      "number number"
+      "adult minor"
+      "absent absent";
+  }
   .room-number{grid-area:number}
-  .field:nth-of-type(1){grid-area:adult}
-  .field:nth-of-type(2){grid-area:minor}
+  .room .field:nth-of-type(1){grid-area:adult}
+  .room .field:nth-of-type(2){grid-area:minor}
   .absent-field{grid-area:absent}
 }
 
@@ -337,30 +343,29 @@ button{
   </section>
 </div>
 
-  <section class="panel" id="admin">
-    <div id="adminLogin">
-      <h2 class="admin-title">Панель администратора</h2>
-      <p class="admin-note">Введите пароль, чтобы изменить список комнат.</p>
-      <div class="admin-login">
-        <input id="adminPassword" type="password" placeholder="Пароль администратора">
-        <button class="btn-primary" id="adminEnter">Войти</button>
-      </div>
+<section class="panel" id="admin">
+  <div id="adminLogin">
+    <h2 class="admin-title">Панель администратора</h2>
+    <p class="admin-note">Введите пароль, чтобы изменить список комнат.</p>
+    <div class="admin-login">
+      <input id="adminPassword" type="password" placeholder="Пароль администратора">
+      <button class="btn-primary" id="adminEnter">Войти</button>
     </div>
-
-    <div id="adminEditor" class="admin-editor">
-      <h2 class="admin-title">Список комнат</h2>
-      <p class="admin-note">Введите номера комнат через запятую. Пример: 206, 208, 211</p>
-      <textarea id="roomsInput"></textarea>
-      <div class="admin-actions">
-        <button class="btn-primary" id="saveRooms">Сохранить список</button>
-        <button class="btn-secondary" id="logoutAdmin">Выйти</button>
-      </div>
-    </div>
-  </section>
-
-  <div class="admin-toggle">
-    <button class="admin-link" id="openAdmin">Панель администратора</button>
   </div>
+
+  <div id="adminEditor" class="admin-editor">
+    <h2 class="admin-title">Список комнат</h2>
+    <p class="admin-note">Введите номера комнат через запятую. Пример: 206, 208, 211</p>
+    <textarea id="roomsInput"></textarea>
+    <div class="admin-actions">
+      <button class="btn-primary" id="saveRooms">Сохранить список</button>
+      <button class="btn-secondary" id="logoutAdmin">Выйти</button>
+    </div>
+  </div>
+</section>
+
+<div class="admin-toggle">
+  <button class="admin-link" id="openAdmin">Панель администратора</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -368,34 +373,46 @@ button{
 <script>
 const ADMIN_PASSWORD = "sobachka";
 const STORAGE_KEY = "dormitoryRooms";
-let rooms = JSON.parse(localStorage.getItem(STORAGE_KEY)) || ["206","208","211","212","213","214","216","301","302","303","304","306","307","309","310","311","312","313","314","315","316","318","322","324"];
+
+let rooms = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [
+  "206","208","211","212","213","214","216",
+  "301","302","303","304", "305", 306","307", "308", "309",
+  "310","311","312","313","314","315","316",
+  "318","322","324"
+];
+
 const list = document.getElementById("roomList");
 const result = document.getElementById("result");
 const resultText = document.getElementById("resultText");
 const toast = document.getElementById("toast");
-const search = document.getElementById("search");
 
 function renderRooms(){
   list.innerHTML = "";
+
   rooms.forEach(room => {
     const row = document.createElement("div");
     row.className = "room";
     row.dataset.room = room;
+
     row.innerHTML = `
       <div class="room-number">${room}</div>
+
       <div class="field">
         <label>Совершеннолетние</label>
         <input type="number" min="0" data-type="adult" placeholder="0">
       </div>
+
       <div class="field">
         <label>Несовершеннолетние</label>
         <input type="number" min="0" data-type="minor" placeholder="0">
       </div>
+
       <div class="field absent-field">
         <label>Отсутствующие</label>
         <input type="text" data-type="absent" placeholder="Фамилии через запятую">
       </div>
     `;
+
     list.appendChild(row);
   });
 }
@@ -411,13 +428,26 @@ document.getElementById("finish").addEventListener("click", () => {
     const room = row.dataset.room;
     const adult = Number(row.querySelector('[data-type="adult"]').value || 0);
     const minor = Number(row.querySelector('[data-type="minor"]').value || 0);
+    const absentInput = row.querySelector('[data-type="absent"]');
+    const absent = absentInput ? absentInput.value.trim() : "";
 
     adultTotal += adult;
     minorTotal += minor;
 
     let line = room;
-    if (adult > 0) line += ` ${adult}+`;
-    if (minor > 0) line += ` ${minor}-`;
+
+    if (adult > 0) {
+      line += ` ${adult}+`;
+    }
+
+    if (minor > 0) {
+      line += ` ${minor}-`;
+    }
+
+    if (absent) {
+      line += ` Отсутствуют: ${absent}`;
+    }
+
     lines.push(line);
   });
 
@@ -426,7 +456,10 @@ document.getElementById("finish").addEventListener("click", () => {
 
   resultText.textContent = lines.join("\n");
   result.style.display = "block";
-  result.scrollIntoView({behavior:"smooth", block:"start"});
+  result.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
 });
 
 document.getElementById("copy").addEventListener("click", async () => {
@@ -454,8 +487,12 @@ document.getElementById("reset").addEventListener("click", () => {
 function showToast(text){
   toast.textContent = text;
   toast.classList.add("show");
-  setTimeout(() => toast.classList.remove("show"), 2200);
+
+  setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2200);
 }
+
 const openAdmin = document.getElementById("openAdmin");
 const admin = document.getElementById("admin");
 const adminLogin = document.getElementById("adminLogin");
@@ -465,8 +502,12 @@ const roomsInput = document.getElementById("roomsInput");
 
 openAdmin.addEventListener("click", () => {
   admin.style.display = admin.style.display === "block" ? "none" : "block";
+
   if (admin.style.display === "block") {
-    admin.scrollIntoView({behavior:"smooth", block:"start"});
+    admin.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
   }
 });
 
